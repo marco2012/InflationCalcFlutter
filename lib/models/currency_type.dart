@@ -8,9 +8,9 @@ enum CurrencyType {
     symbol: r'$',
     minYear: 1774,
     maxYear: 2026,
-    wageMinYear: 1951,
+    wageMinYear: 1900,
     cpiSource: 'BLS CPI-U / Historical US CPI (2026 est.)',
-    wageSource: 'US SSA National Average Wage Index',
+    wageSource: 'US SSA AWI (1951+) & Census/NIPA Historical (1900-50)',
   ),
   gbp(
     code: 'GBP',
@@ -18,9 +18,9 @@ enum CurrencyType {
     symbol: '£',
     minYear: 1751,
     maxYear: 2026,
-    wageMinYear: 1970,
+    wageMinYear: 1900,
     cpiSource: 'ONS CPI / UK Composite Price Index (2026 est.)',
-    wageSource: 'UK ONS ASHE / NES Full-Time Annual Earnings',
+    wageSource: 'UK ONS ASHE (1970+) & BoE Millennium Data (1900-69)',
   ),
   itl(
     code: 'ITL',
@@ -28,9 +28,9 @@ enum CurrencyType {
     symbol: '₤',
     minYear: 1861,
     maxYear: 2026,
-    wageMinYear: 1990,
+    wageMinYear: 1950,
     cpiSource: 'ISTAT Historical CPI (1,936.27 ₤ = 1 €, 2026 est.)',
-    wageSource: 'OECD / ISTAT FTE Average Annual Gross Wage',
+    wageSource: 'OECD / ISTAT FTE (1990+) & ISTAT Historical (1950-89)',
   );
 
   const CurrencyType({

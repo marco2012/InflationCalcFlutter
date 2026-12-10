@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:inflation_calc2/main.dart';
 import 'package:inflation_calc2/models/currency_type.dart';
 import 'package:inflation_calc2/services/inflation_calculator.dart';
+import 'package:inflation_calc2/utils/formatters.dart';
 
 void main() {
   group('InflationCalculator CPI & Salary Engine', () {
@@ -61,17 +62,25 @@ void main() {
       expect(result.salaryComparison!.salaryAdjustedAmount, greaterThan(100.0));
     });
 
-    test('omits salary comparison gracefully for years before wage dataset',
-        () {
-      final result = InflationCalculator.calculate(
+    test('supports extended 1900 USD wage dataset & omits pre-1900', () {
+      final result1900 = InflationCalculator.calculate(
         currency: CurrencyType.usd,
-        amount: 10,
+        amount: 100,
         startYear: 1900,
         endYear: 2025,
       );
+      expect(result1900.salaryComparison, isNotNull);
+      expect(result1900.salaryComparison!.salaryAdjustedAmount, greaterThan(10000));
 
-      expect(result.cpiAdjustedAmount, greaterThan(300.0));
-      expect(result.salaryComparison, isNull);
+      final result1850 = InflationCalculator.calculate(
+        currency: CurrencyType.usd,
+        amount: 10,
+        startYear: 1850,
+        endYear: 2025,
+      );
+
+      expect(result1850.cpiAdjustedAmount, greaterThan(300.0));
+      expect(result1850.salaryComparison, isNull);
     });
 
     test('computes custom salary work hours when provided', () {
@@ -89,7 +98,7 @@ void main() {
     });
   });
 
-  testWidgets('renders CPI & salary purchasing power cards and reacts to input',
+  testWidgets('renders banknote hero, switches currency & mode',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
@@ -98,23 +107,52 @@ void main() {
 
     await tester.pumpWidget(const InflationCalculatorApp());
 
-    expect(find.text('Inflation Calculator'), findsOneWidget);
+    expect(find.text('Inflation'), findsOneWidget);
     expect(find.byKey(const Key('result_amount')), findsOneWidget);
-    expect(find.byKey(const Key('salary_result_amount')), findsOneWidget);
-    expect(find.byKey(const Key('real_wage_badge')), findsOneWidget);
+    expect(find.byKey(const Key('hero_badge')), findsOneWidget);
+    // Custom salary field is hidden in Prices mode
+    expect(find.byKey(const Key('custom_salary_field')), findsNothing);
+    // Formatted price has no decimal point
+    final initialAmount =
+        tester.widget<Text>(find.byKey(const Key('result_amount'))).data!;
+    expect(initialAmount.contains('.'), isFalse);
 
-    final gbpButton = find.text('£ GBP');
-    await tester.ensureVisible(gbpButton);
+    // Switch to Salary mode on the banknote card: reveals custom salary field
+    await tester.tap(find.byKey(const Key('mode_salary')));
     await tester.pumpAndSettle();
-    await tester.tap(gbpButton);
+    expect(find.textContaining('Real wages'), findsOneWidget);
+    expect(find.byKey(const Key('custom_salary_field')), findsOneWidget);
+
+    // Interactive chart exists
+    expect(find.byKey(const Key('interactive_chart')), findsOneWidget);
+
+    // Switch currency to GBP using the currency pill
+    await tester.tap(find.text('GBP'));
     await tester.pumpAndSettle();
 
-    final cpiFinder = find.byKey(const Key('result_amount'), skipOffstage: false);
-    final salaryFinder =
-        find.byKey(const Key('salary_result_amount'), skipOffstage: false);
-    final cpiText = tester.widget<Text>(cpiFinder).data!;
-    final salaryText = tester.widget<Text>(salaryFinder).data!;
-    expect(cpiText.startsWith('£'), isTrue);
-    expect(salaryText.startsWith('£'), isTrue);
+    final amountText =
+        tester.widget<Text>(find.byKey(const Key('result_amount'))).data!;
+    expect(amountText.startsWith('£'), isTrue);
+  });
+
+  test('ThousandsSeparatorInputFormatter formats with dot separator', () {
+    const formatter = ThousandsSeparatorInputFormatter();
+    final res1 = formatter.formatEditUpdate(
+      TextEditingValue.empty,
+      const TextEditingValue(
+        text: '100000',
+        selection: TextSelection.collapsed(offset: 6),
+      ),
+    );
+    expect(res1.text, '100.000');
+
+    final res2 = formatter.formatEditUpdate(
+      res1,
+      const TextEditingValue(
+        text: '100.000,50',
+        selection: TextSelection.collapsed(offset: 10),
+      ),
+    );
+    expect(res2.text, '100.000,50');
   });
 }
