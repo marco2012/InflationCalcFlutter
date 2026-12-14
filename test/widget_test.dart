@@ -155,4 +155,32 @@ void main() {
     );
     expect(res2.text, '100.000,50');
   });
+
+  testWidgets('Displays non-government disclaimer and official source URLs',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const InflationCalculatorApp());
+
+    final footer = find.byKey(const Key('sources_footer_button'));
+    await tester.scrollUntilVisible(
+      footer,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(footer, findsOneWidget);
+
+    await tester.tap(footer);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('non_gov_disclaimer')), findsOneWidget);
+    expect(
+      find.textContaining('not affiliated with, endorsed by, or representing any government entity'),
+      findsOneWidget,
+    );
+    expect(find.text('https://www.bls.gov/cpi/'), findsOneWidget);
+    expect(
+      find.text('https://www.ons.gov.uk/economy/inflationandpriceindices'),
+      findsOneWidget,
+    );
+    expect(find.text('https://www.istat.it/'), findsOneWidget);
+  });
 }

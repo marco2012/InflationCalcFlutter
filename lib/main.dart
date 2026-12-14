@@ -5,6 +5,7 @@ import 'models/currency_type.dart';
 import 'services/inflation_calculator.dart';
 import 'utils/formatters.dart';
 import 'widgets/purchasing_power_card.dart';
+import 'widgets/sources_disclaimer_sheet.dart';
 import 'widgets/trend_chart_card.dart';
 import 'widgets/year_picker_sheet.dart';
 
@@ -300,6 +301,20 @@ class _InflationHomePageState extends State<InflationHomePage> {
                     ),
                     const SizedBox(width: 4),
                     IconButton(
+                      key: const Key('sources_info_button'),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Sources & disclaimer',
+                      onPressed: () => SourcesDisclaimerSheet.show(
+                        context,
+                        activeCurrency: _controller.currency,
+                      ),
+                      icon: Icon(
+                        Icons.info_outline,
+                        size: 20,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip:
                           isDark ? 'Switch to light mode' : 'Switch to dark mode',
@@ -428,16 +443,60 @@ class _InflationHomePageState extends State<InflationHomePage> {
                 ),
                 const SizedBox(height: 14),
 
-                // 6. Subtle Source Footnote
+                // 6. Sources & Non-Government Disclaimer Footer
                 ListenableBuilder(
                   listenable: _controller,
                   builder: (context, _) {
                     final c = _controller.currency;
-                    return Text(
-                      'Offline data · ${c.cpiSource} & ${c.wageSource}',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant.withValues(alpha: 0.8),
+                    final linkColor = isDark
+                        ? const Color(0xFF34D399)
+                        : const Color(0xFF0E5A43);
+                    return InkWell(
+                      key: const Key('sources_footer_button'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => SourcesDisclaimerSheet.show(
+                        context,
+                        activeCurrency: c,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Offline data · ${c.cpiSource} & ${c.wageSource}',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant
+                                    .withValues(alpha: 0.85),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text.rich(
+                              TextSpan(
+                                text:
+                                    'Independent tool, not a government entity · ',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colors.onSurfaceVariant
+                                      .withValues(alpha: 0.85),
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: 'Official sources & links',
+                                    style: TextStyle(
+                                      color: linkColor,
+                                      fontWeight: FontWeight.w600,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
